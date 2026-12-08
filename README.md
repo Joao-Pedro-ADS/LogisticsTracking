@@ -1,48 +1,80 @@
-# PIM IV — Sistema de rastreabilidade para distribuidora
+# Sistema de rastreabilidade logística
 
-Projeto Integrado Multidisciplinar IV (Análise e Desenvolvimento de Sistemas — UNIP, 2026).
-Rastreia caixas e veículos de uma distribuidora fictícia: entrada das mercadorias, carregamento,
-saída pela portaria, entrega e retorno.
+Aplicação para acompanhar caixas e veículos de uma distribuidora fictícia durante o recebimento, carregamento, expedição, entrega e retorno de mercadorias.
 
-| Pasta | Conteúdo |
-|---|---|
-| `src/Pim.Core` | Entidades, serviços de regra de negócio e acesso a dados (EF Core + SQL Server) |
-| `src/Pim.Web` | Aplicação web ASP.NET Core MVC (gerente, programador de cargas, frota, comercial) |
-| `src/Pim.Api` | Minimal API REST com autenticação JWT, consumida pelo aplicativo |
-| `app` | Aplicativo Flutter (conferente, operador, porteiro, motorista) |
-| `testes` | Testes de ponta a ponta do Web e da API e medição de latência |
-| `relatorio` | Relatório em LaTeX (`0_main.pdf`) e diagramas |
-| `docs` | Contexto do negócio, requisitos, regras e passo a passo |
+O sistema combina uma interface administrativa web com um aplicativo móvel para as operações de campo. Desenvolvido como Projeto Integrado Multidisciplinar IV de Análise e Desenvolvimento de Sistemas (UNIP, 2026).
 
-## Como executar
+## Funcionalidades
 
-Requisitos: .NET 10, Docker e Flutter.
+- Recebimento e entrada de mercadorias.
+- Organização de pedidos e carregamentos.
+- Registro de saída e retorno de veículos pela portaria.
+- Acompanhamento de entregas e movimentações de caixas.
+- Acesso por perfil de usuário.
 
-```bash
-# banco de dados
-docker-compose up -d
+## Arquitetura
 
-# web (cria o banco e os dados de teste na primeira execução)
-dotnet run --project src/Pim.Web
-
-# API, em outro terminal
-dotnet run --project src/Pim.Api
-
-# aplicativo
-cd app && flutter run
+```mermaid
+flowchart TD
+    Mobile["Flutter — operações de campo"] --> API["ASP.NET Core — Minimal API"]
+    Web["ASP.NET Core MVC — administração"] --> Core["Pim.Core — entidades, serviços e dados"]
+    API --> Core
+    Core --> DB[(SQL Server)]
 ```
 
-Usuários de teste (senha `123456`): `gerente`, `programador`, `frota`, `comercial` no Web;
-`conferente`, `operador`, `porteiro`, `motorista` no aplicativo.
+| Diretório | Responsabilidade |
+| --- | --- |
+| `src/Pim.Core` | Entidades, serviços de negócio, EF Core e migrations |
+| `src/Pim.Web` | Interface administrativa ASP.NET Core MVC |
+| `src/Pim.Api` | API REST com autenticação JWT e documentação OpenAPI |
+| `app` | Aplicativo Flutter para operações logísticas |
+| `testes` | Verificações de ponta a ponta e scripts de latência |
 
-A senha do banco e a chave do JWT em `appsettings.json` são apenas de desenvolvimento.
+A API e a aplicação web compartilham serviços do núcleo para reutilizar regras de negócio entre as interfaces.
+
+## Tecnologias
+
+C#, .NET 10, ASP.NET Core MVC, Minimal API, Entity Framework Core, SQL Server, JWT, Flutter e Docker.
+
+## Execução local
+
+Requisitos: SDK .NET 10, Docker Compose e Flutter (para o aplicativo).
+
+```bash
+docker compose up -d
+dotnet run --project src/Pim.Web
+```
+
+Em outro terminal:
+
+```bash
+dotnet run --project src/Pim.Api
+```
+
+Para executar o aplicativo:
+
+```bash
+cd app
+flutter pub get
+flutter run
+```
+
+Configure o endereço da API conforme o dispositivo ou emulador utilizado. Revise as configurações de banco e JWT antes de executar; os valores versionados destinam-se à demonstração local.
+
+A aplicação inicializa o banco e os dados de demonstração. A documentação OpenAPI está disponível na API.
 
 ## Testes
 
+A partir da raiz, em um ambiente com Bash:
+
 ```bash
-./testes/rodar.sh web       # 36 verificações no Web
-./testes/rodar.sh api       # 48 verificações no ciclo do app pela API
-./testes/rodar.sh latencia  # p50/p95/p99 da bipagem
+./testes/rodar.sh web
+./testes/rodar.sh api
+./testes/rodar.sh latencia
 ```
 
-Cada execução recria uma base de teste separada (`PimDbTeste`).
+Os scripts documentados verificam fluxos web e API e medem percentis de latência (p50, p95 e p99). O projeto também inclui testes no aplicativo Flutter. Os resultados dependem do ambiente e devem ser obtidos executando os testes localmente.
+
+## Escopo
+
+Projeto acadêmico de demonstração. As configurações de desenvolvimento, dados de teste e autenticação precisam ser revisados antes de qualquer implantação pública.
